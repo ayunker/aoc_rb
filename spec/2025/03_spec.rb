@@ -12,7 +12,7 @@ RSpec.describe "Day 3: Title" do
 
     describe "Part Two" do
       it do
-        expect(day_mod.part2(true)).to eq false
+        expect(day_mod.part2(true)).to eq 3121910778619
       end
     end
   end
