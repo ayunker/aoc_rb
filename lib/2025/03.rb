@@ -22,9 +22,7 @@ module Day03
     banks = parsed_input(test)
 
     result = banks.sum do |bank|
-      acc = []
-      max_joltage(bank, 0, 2, acc)
-      acc.map(&:to_s).join("").to_i
+      max_joltage(bank, 0, 2)
     end
 
     puts "Total output joltage: #{result}"
@@ -35,16 +33,20 @@ module Day03
     banks = parsed_input(test)
 
     result = banks.sum do |bank|
-      acc = []
-      max_joltage(bank, 0, 12, acc)
-      acc.map(&:to_s).join("").to_i
+      max_joltage(bank, 0, 12)
     end
 
     puts "Total output joltage: #{result}"
     result
   end
 
-  def max_joltage(ary, start, digits, acc)
+  def max_joltage(ary, start, digits)
+    acc = []
+    max_joltage_rec(ary, start, digits, acc)
+    acc.map(&:to_s).join("").to_i
+  end
+
+  def max_joltage_rec(ary, start, digits, acc)
     from_end = (digits - 1 == 0) ? nil : -(digits - 1)
 
     max = ary[start...from_end].max
@@ -52,6 +54,6 @@ module Day03
 
     acc << max
 
-    max_joltage(ary, idx + 1, digits - 1, acc) if digits > 1
+    max_joltage_rec(ary, idx + 1, digits - 1, acc) if digits > 1
   end
 end
