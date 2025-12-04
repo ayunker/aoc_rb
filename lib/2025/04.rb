@@ -28,26 +28,44 @@ module Day04
   def part1(test = false)
     grid = parsed_input(test)
 
-    # calc_access(grid, 1, 3, 0)
-
-    acc = 0
+    acc = []
     (1..grid.column_count - 2).each do |x|
       (1..grid.column_count - 2).each do |y|
-        acc += calc_access(grid, x, y, acc)
+        calc_access(grid, x, y, acc)
       end
     end
 
-    puts "Total number of rolls: #{acc}"
-    acc
-  end
-
-  def calc_access(grid, x, y, acc)
-    return 0 unless grid[x, y] == 1
-    minor = grid.minor(x - 1, 3, y - 1, 3)
-    (minor.to_a.map(&:sum).sum - 1 < 4) ? 1 : 0
+    puts "Total number of rolls: #{acc.count}"
+    acc.count
   end
 
   def part2(test = false)
-    parsed_input(test)
+    grid = parsed_input(test)
+
+    big_acc = []
+
+    acc = [1]
+    while acc.count > 0
+      acc = []
+      (1..grid.column_count - 2).each do |x|
+        (1..grid.column_count - 2).each do |y|
+          calc_access(grid, x, y, acc)
+        end
+      end
+
+      acc.each do |a|
+        grid[*a] = 0
+        big_acc << a
+      end
+    end
+
+    puts "Total number of rolls: #{big_acc.count}"
+    big_acc.count
+  end
+
+  def calc_access(grid, x, y, acc)
+    return unless grid[x, y] == 1
+    minor = grid.minor(x - 1, 3, y - 1, 3)
+    acc << [x, y] if minor.to_a.map(&:sum).sum - 1 < 4
   end
 end
