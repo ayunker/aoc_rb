@@ -31,7 +31,7 @@ module Day05
       end) ? 1 : 0
     end
 
-    puts "Total spoiled ingredients: #{result.sum}"
+    puts "Total fresh ingredients: #{result.sum}"
     result.sum
   end
 
@@ -39,7 +39,38 @@ module Day05
     x >= range.first && x <= range.last
   end
 
+  # 344406367071476 - too low
   def part2(test = false)
     ranges, * = parsed_input(test)
+
+    ranges = ranges.map do |start, fin|
+      Range.new(start, fin)
+    end
+
+    sorted_ranges = ranges.sort_by(&:first)
+    reduced, * = reducer(sorted_ranges)
+
+    result = reduced.sum { _1.size }
+
+    puts "Total fresh ingredient ids: #{result}"
+    result
+  end
+
+  def reducer(ranges)
+    acc = [ranges.shift]
+    ranges.each do |r|
+      overlapper = acc.detect { |a| a.overlap?(r) }
+      if overlapper
+        idx = acc.index(overlapper)
+        min = [overlapper.min, r.min].min
+        max = [overlapper.max, r.max].max
+        new_range = Range.new(min, max)
+        acc[idx] = new_range
+      else
+        acc << r
+      end
+    end
+
+    [acc, acc.count]
   end
 end
