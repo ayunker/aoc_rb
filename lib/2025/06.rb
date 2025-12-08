@@ -18,10 +18,26 @@ module Day06
     Matrix[*rows]
   end
 
+  def reparse(test = false)
+    put = test ? test_input : input
+    ops = put.pop
+    op_indices = ops.chars.map.with_index do |x, idx|
+      (x == "*" || x == "+") ? [x, idx] : nil
+    end.compact
+
+    op_indices.map.with_index do |x, idx|
+      next_idx = op_indices[idx + 1]&.last
+      next_idx = next_idx.nil? ? nil : next_idx - 2
+      matter = put.map do |row|
+        row[x.last..next_idx].chars
+      end
+
+      [x.first, Matrix[*matter]]
+    end
+  end
+
   def part1(test = false)
     problems = parsed_input(test)
-
-    # calc(problems.column_vectors.first)
 
     result = problems.column_vectors.map do |v|
       calc(v)
@@ -40,6 +56,21 @@ module Day06
   end
 
   def part2(test = false)
-    parsed_input(test)
+    problems = reparse(test)
+    # what = recalc(*problems.first)
+
+    result = problems.map do |operator, mat|
+      recalc(operator, mat)
+    end.sum
+
+    puts "Grand total: #{result}"
+    result
+  end
+
+  def recalc(operator, mat)
+    op = operator.to_sym
+    mat.column_vectors.reverse.map do |v|
+      v.reduce(&:<<).to_i
+    end.reduce(&op)
   end
 end
