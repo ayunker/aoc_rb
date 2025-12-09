@@ -64,6 +64,32 @@ module Day07
   end
 
   def part2(test = false)
-    parsed_input(test)
+    grid = parsed_input(test)
+    first_s = grid.row_vectors.first.to_a.index("S")
+    grid[0, first_s] = 1
+
+    x_len = grid.row_vectors.first.to_a.length
+    y_len = grid.column_vectors.first.to_a.length
+
+    (0..y_len - 2).each do |i|
+      (0..x_len - 1).each do |j|
+        x = grid[i, j].to_i
+        if x > 0
+          below = grid[i + 1, j]
+          if below == "^"
+            grid[i + 1, j - 1] = grid[i + 1, j - 1].to_i + x
+            grid[i + 1, j + 1] = grid[i + 1, j + 1].to_i + x
+          else
+            grid[i + 1, j] = grid[i + 1, j].to_i + x
+          end
+        end
+      end
+
+      # printer(grid)
+    end
+    count_timelines = grid.row_vectors.last.map(&:to_i).sum
+
+    puts "Times beam split: #{count_timelines}"
+    count_timelines
   end
 end
